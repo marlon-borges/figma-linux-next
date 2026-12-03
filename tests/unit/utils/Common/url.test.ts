@@ -16,6 +16,7 @@ import {
   isCommunityUrl,
   isFigmaDocLink,
   isFigmaDesignLink,
+  sessionStateFromUrl,
   withFuid,
 } from "Utils/Common/url";
 import { HOMEPAGE } from "Const";
@@ -434,6 +435,56 @@ describe("normalizeEditorType: Dev Mode", () => {
   });
 });
 
+describe("sessionStateFromUrl", () => {
+  test("the login page means no session", () => {
+    expect(sessionStateFromUrl("https://www.figma.com/login")).toBe("signedOut");
+    expect(sessionStateFromUrl("https://www.figma.com/login?redirect_uri=%2Ffiles")).toBe(
+      "signedOut",
+    );
+    expect(sessionStateFromUrl("https://www.figma.com/signup")).toBe("signedOut");
+  });
+
+  test("any other figma.com page means the server accepted the session", () => {
+    expect(sessionStateFromUrl("https://www.figma.com/files/recents?fuid=1")).toBe("signedIn");
+    expect(sessionStateFromUrl("https://www.figma.com/files/team/1/x")).toBe("signedIn");
+  });
+
+  test("the redeem hop, error pages and other sites say nothing", () => {
+    expect(sessionStateFromUrl("https://www.figma.com/app_auth/redeem?g_secret=x")).toBeUndefined();
+    expect(sessionStateFromUrl("chrome-error://chromewebdata/")).toBeUndefined();
+    expect(sessionStateFromUrl("https://example.com/login")).toBeUndefined();
+    expect(sessionStateFromUrl("https://www.figma.com.evil.test/files")).toBeUndefined();
+    expect(sessionStateFromUrl("https://www.figma.com/loginx")).toBe("signedIn");
+  });
+});
+
+describe("withFuid", () => {
+  test("sets the account selector when a user is known", () => {
+    expect(withFuid("https://www.figma.com/files/recents/", "42")).toBe(
+      "https://www.figma.com/files/recents/?fuid=42",
+    );
+  });
+
+  test("replaces a previous one", () => {
+    expect(withFuid("https://www.figma.com/design/k?fuid=1&x=y", "2")).toBe(
+      "https://www.figma.com/design/k?fuid=2&x=y",
+    );
+  });
+
+  test("never writes fuid=undefined; drops a stale one when there is no user", () => {
+    expect(withFuid("https://www.figma.com/files/recents/", undefined)).toBe(
+      "https://www.figma.com/files/recents/",
+    );
+    expect(withFuid("https://www.figma.com/design/k?fuid=undefined&x=y", null)).toBe(
+      "https://www.figma.com/design/k?x=y",
+    );
+  });
+
+  test("leaves an unparseable string alone", () => {
+    expect(withFuid("not a url", "1")).toBe("not a url");
+  });
+});
+
 describe("getNodeIdFromUrl", () => {
   test("reads node-id in Figma's URL form", () => {
     expect(getNodeIdFromUrl("https://www.figma.com/design/abc/A?node-id=4-6&t=x")).toBe("4-6");
@@ -502,32 +553,5 @@ describe("figma.com only: a look-alike host never passes", () => {
     expect(isFigmaRunUrl("https://www.figma.com/design/abc/A")).toBe(true);
     expect(isFileBrowserUrl("https://www.figma.com/files/recents")).toBe(true);
     expect(isFigmaWebUrl("javascript:alert(1)")).toBe(false);
-  });
-});
-
-describe("withFuid", () => {
-  test("sets the account selector when a user is known", () => {
-    expect(withFuid("https://www.figma.com/files/recents/", "42")).toBe(
-      "https://www.figma.com/files/recents/?fuid=42",
-    );
-  });
-
-  test("replaces a previous one", () => {
-    expect(withFuid("https://www.figma.com/design/k?fuid=1&x=y", "2")).toBe(
-      "https://www.figma.com/design/k?fuid=2&x=y",
-    );
-  });
-
-  test("never writes fuid=undefined; drops a stale one when there is no user", () => {
-    expect(withFuid("https://www.figma.com/files/recents/", undefined)).toBe(
-      "https://www.figma.com/files/recents/",
-    );
-    expect(withFuid("https://www.figma.com/design/k?fuid=undefined&x=y", null)).toBe(
-      "https://www.figma.com/design/k?x=y",
-    );
-  });
-
-  test("leaves an unparseable string alone", () => {
-    expect(withFuid("not a url", "1")).toBe("not a url");
   });
 });

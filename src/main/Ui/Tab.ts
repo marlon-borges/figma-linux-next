@@ -74,6 +74,8 @@ export default class Tab {
    * of the URL it loads, then from what the page itself reports (setUser).
    */
   public userId?: string;
+  /** Set by TabManager.reloadForNewSession: reload on next focus, the page loaded signed out. */
+  public pendingSessionReload = false;
 
   private _editorType: Types.EditorType | undefined;
   private _isLibrary = false;

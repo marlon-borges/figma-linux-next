@@ -1,7 +1,7 @@
 import type { Rectangle } from "electron";
 
 import { NEW_FILE_TAB_TITLE, RECENT_FILES } from "Const";
-import { parseURL } from "Utils/Common";
+import { withFuid, parseURL, sessionStateFromUrl } from "Utils/Common";
 import CommunityTab from "./CommunityTab";
 import MainTab from "./MainTab";
 import Tab, { allocateLogicalTabId } from "./Tab";
@@ -63,6 +63,56 @@ export default class TabManager {
     this.mainTab.setUserId(id);
   }
 
+  /**
+   * A session started (sign-in finished) after these tabs had loaded without
+   * one, so each shows whatever figma.com serves a signed-out visitor. Load
+   * them again — the one on screen now, the others when they are next
+   * focused (applySessionReload), so a sign-in does not boot every canvas at
+   * once. Discarded tabs need nothing: they load fresh when revived.
+   * `all` = every live tab loaded signed out; otherwise only tabs that are
+   * on a login page themselves.
+   */
+  public reloadForNewSession(all: boolean) {
+    this.tabs.forEach((tab) => {
+      if (!(tab instanceof Tab) || tab.view.webContents.isDestroyed()) return;
+      if (!all && sessionStateFromUrl(tab.getUrl()) !== "signedOut") return;
+      if (tab.id === this.lastFocusedTab) this.reloadUnderSession(tab);
+      else tab.pendingSessionReload = true;
+    });
+  }
+
+  /** Run a deferred sign-in reload (see reloadForNewSession) right before a tab is focused. */
+  public applySessionReload(tabId: number) {
+    const tab = this.tabs.get(tabId);
+    if (tab instanceof Tab && tab.pendingSessionReload) this.reloadUnderSession(tab);
+  }
+
+  private reloadUnderSession(tab: Tab) {
+    tab.pendingSessionReload = false;
+    if (tab.view.webContents.isDestroyed()) return;
+    // sessionUrl, not getUrl(): a signed-out file tab may sit on the login
+    // page or an error page by now; sessionUrl falls back to the file.
+    // Under the tab's own account: Figma drops fuid from a loaded file's URL.
+    this.navigateShown(tab, tab.userId ? withFuid(tab.sessionUrl, tab.userId) : tab.sessionUrl);
+  }
+
+  private navigateShown(tab: Tab, url: string) {
+    tab.loadUrl(url);
+
+    // Same family of issue as the "reattached view stays blank" gotcha
+    // (Window.swapTo): a loadURL() on an already-visible WebContentsView can
+    // land its first frame without the compositor actually presenting it on
+    // Wayland/Electron 44 — the page is genuinely showing the new account,
+    // it just doesn't paint until another visibility toggle, which is what a
+    // manual second click/focus accidentally provides. Force that toggle
+    // ourselves once the new page has actually loaded, but only if this tab
+    // is still the one on screen (the user may have switched away by then).
+    tab.view.webContents.once("did-finish-load", () => {
+      if (tab.view.webContents.isDestroyed() || this.lastFocusedTab !== tab.id) return;
+      tab.view.setVisible(false);
+      tab.view.setVisible(true);
+    });
+  }
   public addTab(url = RECENT_FILES, title?: string): Tab {
     const tab = new Tab(this.windowId);
 
