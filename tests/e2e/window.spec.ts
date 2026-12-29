@@ -52,18 +52,23 @@ test.describe("Window controls", () => {
     const second = await launchApp({ userDataDir: first.userDataDir });
     const panel2 = await findPanelPage(second.app);
     await expect.poll(async () => (await stripTabs(panel2)).length).toBe(2);
-    // Restored as the same files, not as two blank tabs.
-    await expect
-      .poll(() =>
-        second.app.evaluate(({ webContents }) =>
-          webContents
-            .getAllWebContents()
-            .map((wc) => wc.getURL().match(/design\/(\w+)/)?.[1])
-            .filter(Boolean)
-            .sort(),
-        ),
-      )
-      .toEqual(["AAA111aaa", "BBB222bbb"]);
+    // Only the tab that was in front loads; the other waits, dimmed, for a click.
+    const loadedFiles = () =>
+      second.app.evaluate(({ webContents }) =>
+        webContents
+          .getAllWebContents()
+          .map((wc) => wc.getURL().match(/design\/(\w+)/)?.[1])
+          .filter(Boolean)
+          .sort(),
+      );
+    await expect.poll(loadedFiles).toEqual(["BBB222bbb"]);
+    const waiting = panel2.locator("[data-tab-id]", { has: panel2.locator(".tab-discarded") });
+    await expect(waiting).toHaveCount(1);
+    await expect(waiting.locator(".tab-discarded")).toHaveCSS("opacity", "0.55");
+
+    await waiting.locator("[data-drag-handle]").click();
+    await expect.poll(loadedFiles).toEqual(["AAA111aaa", "BBB222bbb"]);
+    await expect(panel2.locator(".tab-discarded")).toHaveCount(0);
 
     await closeApp(second);
   });

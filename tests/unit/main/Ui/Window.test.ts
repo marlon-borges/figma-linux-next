@@ -1731,6 +1731,19 @@ describe("lazy restore boundaries and duplicate tabs", () => {
       [...w.tabs.values()].filter((tab) => tab instanceof Tab).map((tab) => tab.title),
     ).toEqual(["b"]);
   });
+  test("with one tab to load and Home in front, no file loads", () => {
+    storage.settings.app.lazyRestoreEagerCount = 1;
+    const w = restore({ lastActiveTabIndex: -1, recentTabIndices: [1] }, [
+      { title: "jam", url: "https://www.figma.com/board/a" },
+      ...tabs,
+    ]);
+    expect([...w.tabs.values()].filter((tab) => tab instanceof Tab)).toHaveLength(0);
+    // The shell's icon matches its file type before anything loads.
+    const jam = (w.win.webContents.send as any).mock.calls.find(
+      ([channel, info]: [string, any]) => channel === "didTabAdd" && info.title === "jam",
+    )[1];
+    expect([jam.editorType, jam.discarded]).toEqual(["figjam", true]);
+  });
 });
 
 describe("restore before figma.com accepts the session", () => {

@@ -50,8 +50,8 @@ Not affiliated with or endorsed by Figma, Inc.
 - **Trackpad tuned for Linux** — pan and pinch-zoom speeds are adjustable (Figma tunes both for a Mac
   trackpad), and an experimental momentum mode keeps the canvas gliding after you lift your fingers.
 - **Sessions that come back as you left them** — files reopen on the page and viewport you were on,
-  each under the account it was opened with; optional lazy restore loads only your most recent tabs
-  at startup and the rest when you click them.
+  each under the account it was opened with; only the last active tab loads at startup, the others wait
+  dimmed in the strip until you click them (adjustable in Settings → Tabs).
 - **System tray** — opt-in in Settings: Figma stays in the tray when the last window closes; "Show Figma" brings it back (restoring a minimised window), with New Window, Settings and Quit alongside. Native on KDE Plasma, needs the AppIndicator extension on GNOME.
 - **Config isolation** — uses `~/.config/figma-linux-next`, no conflicts with legacy installations.
 

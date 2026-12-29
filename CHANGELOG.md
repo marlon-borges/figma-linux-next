@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.1] - 2026-12-28
+
+### Changed
+
+- **Only the last active tab loads at startup.** The other restored tabs wait dimmed in the strip,
+  with the icon of their file type, and load when you click them. If Home was in front, no file
+  loads. Settings → Tabs → Startup loading changes how many load, or turns this off. A profile that
+  already saved these settings keeps its values.
+
 ## [0.26.0] - 2026-11-25
 
 Ported from upstream 0.26.0. In this fork each tab keeps its own account, so the sign-in reload

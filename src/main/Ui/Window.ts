@@ -33,6 +33,7 @@ import { WINDOW_DEFAULT_OPTIONS } from "Const/window";
 const MAX_REMEMBERED_PRUNED_GROUPS = 20;
 import {
   isDev,
+  getEditorTypeFromUrl,
   isCommunityUrl,
   isFileBrowserUrl,
   isFigmaRunUrl,
@@ -431,7 +432,7 @@ export default class Window {
     const configuredCount = storage.settings.app.lazyRestoreEagerCount;
     const eagerCount = Number.isFinite(configuredCount)
       ? Math.max(1, Math.min(10, Math.floor(configuredCount)))
-      : 3;
+      : 1;
     const recentIndices = new Set<number>();
     if (this.state.recentTabIndices) {
       for (const index of this.state.recentTabIndices) {
@@ -452,8 +453,10 @@ export default class Window {
     if (focusIndex < 0 && !keepHome) focusIndex = recentIndices.values().next().value ?? 0;
     const eagerIndices = new Set<number>();
     if (focusIndex >= 0) eagerIndices.add(focusIndex);
+    // Home in front counts as one: with a count of 1 no file loads until it is clicked.
+    const eagerFiles = keepHome ? eagerCount - 1 : eagerCount;
     for (const index of recentIndices) {
-      if (eagerIndices.size >= eagerCount) break;
+      if (eagerIndices.size >= eagerFiles) break;
       eagerIndices.add(index);
     }
     return { recentIndices, focusIndex, eagerIndices };
@@ -469,6 +472,7 @@ export default class Window {
       url: discarded.url,
       title: discarded.title,
       groupId: discarded.groupId,
+      editorType: getEditorTypeFromUrl(discarded.url) ?? undefined,
       loading: false,
       discarded: true,
     });

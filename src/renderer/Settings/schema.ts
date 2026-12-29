@@ -168,14 +168,16 @@ export const SETTINGS = {
     id: "lazy-restore-tabs",
     section: "tabs",
     title: "Load restored tabs on demand",
-    subtitle: "Load a few tabs at startup. The remaining tabs load when you select them.",
+    subtitle:
+      "Load only the last active tab at startup. The others stay dimmed and load when you select them.",
     keywords: "lazy restore startup session memory ram background defer",
   }),
   lazyRestoreEagerCount: setting({
     id: "lazy-restore-eager-count",
     section: "tabs",
     title: "Tabs to load at startup",
-    subtitle: "Number of restored tabs to load immediately when loading on demand is enabled.",
+    subtitle:
+      "Restored tabs to load immediately when loading on demand is enabled, counting the one in front.",
     keywords: "lazy restore eager count startup session memory",
   }),
   trackpadPanSpeed: setting({
