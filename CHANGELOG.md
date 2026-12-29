@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.2] - 2026-12-29
+
+### Added
+
+- **Unload Tab**, ported from upstream 0.28.0. Right-click a tab and choose Unload Tab: the page is
+  shut down and its memory and CPU are freed, while the tab stays in the strip, dimmed, and loads
+  again on click under the same account. Unloading the tab you are looking at switches to the nearest loaded
+  tab, or to Home. If Figma has not finished saving the file, the app asks first. Undo history does
+  not survive unloading.
+
 ## [0.26.1] - 2026-12-28
 
 ### Changed

@@ -76,6 +76,8 @@ export default class Tab {
   public userId?: string;
   /** Set by TabManager.reloadForNewSession: reload on next focus, the page loaded signed out. */
   public pendingSessionReload = false;
+  /** Figma said (setSaved) that this file has edits its server does not have yet. */
+  public hasUnsavedChanges = false;
 
   private _editorType: Types.EditorType | undefined;
   private _isLibrary = false;
@@ -394,5 +396,9 @@ export default class Tab {
     (this.view.webContents.session as any).setPermissionRequestHandler(
       this.permissionHandler.bind(this),
     );
+    // A new document starts clean and reports its own state.
+    this.view.webContents.on("did-navigate", () => {
+      this.hasUnsavedChanges = false;
+    });
   }
 }

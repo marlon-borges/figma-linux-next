@@ -52,6 +52,7 @@ Not affiliated with or endorsed by Figma, Inc.
 - **Sessions that come back as you left them** — files reopen on the page and viewport you were on,
   each under the account it was opened with; only the last active tab loads at startup, the others wait
   dimmed in the strip until you click them (adjustable in Settings → Tabs).
+  Right-click → Unload Tab frees a loaded tab's memory without closing it.
 - **System tray** — opt-in in Settings: Figma stays in the tray when the last window closes; "Show Figma" brings it back (restoring a minimised window), with New Window, Settings and Quit alongside. Native on KDE Plasma, needs the AppIndicator extension on GNOME.
 - **Config isolation** — uses `~/.config/figma-linux-next`, no conflicts with legacy installations.
 

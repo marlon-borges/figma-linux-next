@@ -176,6 +176,7 @@ export default class MenuManager {
     url: string,
     groups: Types.TabGroup[] = [],
     currentGroupId?: string,
+    canUnload = false,
   ) {
     const context: MenuItemConstructorOptions[] = [
       {
@@ -240,6 +241,14 @@ export default class MenuManager {
 
     context.push(
       { type: "separator" },
+      {
+        id: "unloadTab",
+        label: "Unload Tab",
+        enabled: canUnload,
+        click: (_, window) => {
+          app.emit("unloadTab", window?.id, tabId);
+        },
+      },
       {
         id: "close",
         label: "Close",
